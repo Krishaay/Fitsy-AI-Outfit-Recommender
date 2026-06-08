@@ -6,6 +6,8 @@ import connectDB from "./config/db.js";
 import authRoutes from "./routes/authRoutes.js";
 import wardrobeRoutes from "./routes/wardrobeRoutes.js";
 import { configureCloudinary } from "./config/cloudinary.js";
+import recommendRoutes from "./routes/recommendRoutes.js";
+import historyRoutes from "./routes/historyRoutes.js";
 configureCloudinary();
 
 const app = express();
@@ -17,6 +19,8 @@ app.use(express.json());
 
 app.use("/api/auth", authRoutes);
 app.use("/api/wardrobe", wardrobeRoutes);
+app.use("/api/recommend", recommendRoutes);
+app.use("/api/history", historyRoutes);
 
 app.get("/", (req, res) => {
   res.send("API running");

@@ -30,6 +30,18 @@ export default function Register() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    setError("");
+    setMessage("");
+
+    const passwordRegex =
+      /^(?=.*[A-Z])(?=.*\d)(?=.*[!@#$%^&*(),.?":{}|<>])[A-Za-z\d!@#$%^&*(),.?":{}|<>]{7,14}$/;
+
+    if (!passwordRegex.test(formData.password)) {
+      setError(
+        "Password must be 7-14 characters long, contain one uppercase letter, one number, and one special character."
+      );
+      return;
+    }
 
     try {
       const response = await fetch("http://localhost:5000/api/auth/register", {
@@ -51,7 +63,7 @@ export default function Register() {
         setError(data.message);
       }
     } catch (error) {
-      alert("Server error");
+      setError("Server error");
     }
   };
 

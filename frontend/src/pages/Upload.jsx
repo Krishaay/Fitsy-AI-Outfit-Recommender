@@ -1,8 +1,10 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import Layout from "../components/Layout";
 import "./css/upload.css";
 
 export default function Upload() {
+  const [isUploading, setIsUploading] = useState(false);
+  const [success, setSuccess] = useState("");
   const [error, setError] = useState("");
   const [preview, setPreview] = useState(null);
 
@@ -23,6 +25,8 @@ export default function Upload() {
   const handleSubmit = async (e) => {
     e.preventDefault();
 
+    if (isUploading) return; // prevent double click
+
     const { type, color, occasion, image } = formData;
 
     if (!type || !color || !occasion || !image) {
@@ -31,6 +35,10 @@ export default function Upload() {
     }
 
     try {
+      setIsUploading(true);
+      setError("");
+      setSuccess("");
+
       const token = localStorage.getItem("token");
 
       const formDataToSend = new FormData();
@@ -50,7 +58,8 @@ export default function Upload() {
       const data = await response.json();
 
       if (response.ok) {
-        alert("Item added successfully");
+        setSuccess("Item added successfully ✓");
+
         setPreview(null);
         setFormData({
           type: "",
@@ -58,13 +67,55 @@ export default function Upload() {
           occasion: "",
           image: null,
         });
+
+        const fileInput = document.getElementById("image-upload");
+        if (fileInput) fileInput.value = "";
       } else {
-        alert(data.message);
+        setError(data.message || "Upload failed");
       }
+
     } catch (error) {
-      alert("Upload failed");
+      setError("Upload failed. Please try again.");
+    } finally {
+      setIsUploading(false);
     }
   };
+
+  useEffect(() => {
+    if (success) {
+      const timer = setTimeout(() => {
+        setSuccess("");
+      }, 3000); 
+
+      return () => clearTimeout(timer);
+    }
+  }, [success]);
+
+
+  const COLOR_STYLES = {
+    Black: "#000000",
+    White: "#ffffff",
+    Grey: "#808080",
+    Beige: "#f5f5dc",
+    Brown: "#8b4513",
+
+    Red: "#ff0000",
+    Maroon: "#800000",
+    Blue: "#0000ff",
+    Navy: "#000080",
+
+    Green: "#008000",
+    Olive: "#808000",
+
+    Yellow: "#ffff00",
+    Orange: "#ffa500",
+    Purple: "#800080",
+    Pink: "#ffc0cb",
+
+    Silver: "#c0c0c0",
+    Gold: "#d4af37"
+  };
+
 
   return (
     <Layout>
@@ -72,6 +123,7 @@ export default function Upload() {
         <h1 className="upload-title">Add to Your Wardrobe</h1>
 
         {error && <p className="upload-error">{error}</p>}
+        {success && <p className="upload-success">{success}</p>}
 
         <div className="upload-content">
 
@@ -127,12 +179,12 @@ export default function Upload() {
             </select>
 
             <div className="color-options">
-              {["Black", "White", "Red", "Blue", "Green", "Beige"].map((clr) => (
+              {["Black", "White", "Grey", "Beige", "Brown", "Red", "Maroon", "Blue", "Navy", "Green", "Olive", "Yellow", "Orange", "Purple", "Pink", "Silver", "Gold"].map((clr) => (
                 <button
                   type="button"
                   key={clr}
                   className={`color-circle ${formData.color === clr ? "active" : ""}`}
-                  style={{ backgroundColor: clr.toLowerCase() }}
+                  style={{ backgroundColor: COLOR_STYLES[clr] }}
                   onClick={() =>
                     setFormData({ ...formData, color: clr })
                   }
@@ -153,7 +205,9 @@ export default function Upload() {
               <option>Office</option>
             </select>
 
-            <button type="submit">Add Item</button>
+            <button type="submit" disabled={isUploading}>
+              {isUploading ? "Uploading..." : "Add Item"}
+            </button>
           </form>
 
         </div>

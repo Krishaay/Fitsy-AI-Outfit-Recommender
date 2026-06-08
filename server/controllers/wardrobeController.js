@@ -36,8 +36,21 @@ export const addItem = async (req, res) => {
 // GET ITEMS
 export const getItems = async (req, res) => {
   try {
-    const items = await WardrobeItem.find({ user: req.user._id });
+    const { type, color, occasion } = req.query;
+
+    let filter = {
+      user: req.user._id
+    };
+
+    // Add filters only if they exist
+    if (type) filter.type = type;
+    if (color) filter.color = color;
+    if (occasion) filter.occasion = occasion;
+
+    const items = await WardrobeItem.find(filter);
+
     res.json(items);
+
   } catch (error) {
     res.status(500).json({ message: "Failed to fetch items" });
   }
